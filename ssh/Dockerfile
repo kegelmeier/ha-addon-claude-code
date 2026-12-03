@@ -18,7 +18,8 @@ ARG CLAUDE_CODE_VERSION="2.1.336"
 
 # hadolint ignore=DL3003,DL3042
 RUN \
-    apk upgrade --no-cache \
+    sed -i -E 's/[<>=~].*$//' /etc/apk/world \
+    && apk upgrade --no-cache \
     && apk add --no-cache --virtual .build-dependencies \
         bsd-compat-headers \
         build-base \
