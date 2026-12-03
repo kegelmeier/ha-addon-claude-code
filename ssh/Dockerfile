@@ -14,6 +14,7 @@ COPY requirements.txt /tmp/
 # Setup base
 ARG BUILD_ARCH=amd64
 ARG HA_CLI_VERSION="4.46.0"
+ARG CLAUDE_CODE_VERSION="2.1.336"
 
 # hadolint ignore=DL3003,DL3042
 RUN \
@@ -92,7 +93,7 @@ RUN \
     \
     && pip3 install -r /tmp/requirements.txt \
     \
-    && npm install -g @anthropic-ai/claude-code@2.1.74 \
+    && npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
     && npm cache clean --force \
     \
     && apk del --no-cache --purge .build-dependencies \

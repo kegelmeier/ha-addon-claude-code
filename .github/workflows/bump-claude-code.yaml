@@ -1,0 +1,56 @@
+---
+name: Bump Claude Code
+
+# yamllint disable-line rule:truthy
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-claude-code
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump Claude Code and release a new app version
+        run: |
+          set -euo pipefail
+          latest="$(npm view @anthropic-ai/claude-code version)"
+          current="$(sed -n 's/^ARG CLAUDE_CODE_VERSION="\(.*\)"$/\1/p' ssh/Dockerfile)"
+          echo "current=${current} latest=${latest}"
+          if [ -z "${latest}" ] || [ "${latest}" = "${current}" ]; then
+            echo "Nothing to do"
+            exit 0
+          fi
+
+          sed -i "s/^ARG CLAUDE_CODE_VERSION=\".*\"$/ARG CLAUDE_CODE_VERSION=\"${latest}\"/" ssh/Dockerfile
+
+          app_version="$(sed -n 's/^version: \(.*\)$/\1/p' ssh/config.yaml)"
+          IFS=. read -r major minor patch <<< "${app_version}"
+          new_version="${major}.${minor}.$((patch + 1))"
+          sed -i "s/^version: .*/version: ${new_version}/" ssh/config.yaml
+
+          {
+            echo "# Changelog"
+            echo
+            echo "## ${new_version}"
+            echo
+            echo "- Claude Code ${current} → ${latest}"
+            echo "  ([release notes](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md))"
+            tail -n +2 ssh/CHANGELOG.md
+          } > /tmp/CHANGELOG.md
+          mv /tmp/CHANGELOG.md ssh/CHANGELOG.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ssh/Dockerfile ssh/config.yaml ssh/CHANGELOG.md
+          git commit -m "Claude Code ${latest} (app ${new_version})"
+          git push
