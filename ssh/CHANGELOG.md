@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Claude Code 2.1.336 → 2.1.337
+  ([release notes](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md))
+
 ## 1.0.0
 
 - Forked from jantimon/ha-addon-claude-code and given real version numbers,

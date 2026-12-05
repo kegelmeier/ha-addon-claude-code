@@ -1,6 +1,6 @@
 ---
 name: SSH & Claude Code Terminal
-version: 1.0.0
+version: 1.0.1
 slug: claude
 description: SSH & Web Terminal with Claude Code for AI-assisted Home Assistant configuration
 url: https://github.com/kegelmeier/ha-addon-claude-code

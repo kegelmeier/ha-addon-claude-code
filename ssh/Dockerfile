@@ -14,7 +14,7 @@ COPY requirements.txt /tmp/
 # Setup base
 ARG BUILD_ARCH=amd64
 ARG HA_CLI_VERSION="4.46.0"
-ARG CLAUDE_CODE_VERSION="2.1.336"
+ARG CLAUDE_CODE_VERSION="2.1.337"
 
 # hadolint ignore=DL3003,DL3042
 RUN \
