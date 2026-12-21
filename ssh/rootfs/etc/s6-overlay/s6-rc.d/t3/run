@@ -1,0 +1,64 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Runs the T3 Code server (https://t3.codes), so T3 Code can use this app as
+# an environment. T3 Code installs into /data/.t3 on first start and updates
+# itself from there; its threads, settings and pairings live there too.
+# ==============================================================================
+readonly T3_HOME=/data/.t3
+readonly T3_BIN="${T3_HOME}/bin/t3"
+readonly T3_INSTALL_URL=https://t3.codes/install.sh
+readonly T3_PORT=3773
+declare channel
+declare installer
+
+if ! bashio::config.true 't3.enabled'; then
+    bashio::log.info 'T3 Code is disabled'
+    exec sleep 864000
+fi
+
+channel=$(bashio::config 't3.channel' 'nightly')
+
+# Install on first start, and again when the installed runtime is gone
+# (it is left out of backups, so a restore needs a new download).
+if ! "${T3_BIN}" --version > /dev/null 2>&1; then
+    bashio::log.info "Installing T3 Code from the ${channel} channel..."
+    installer=$(mktemp)
+    if ! curl -fsSL --max-time 60 -o "${installer}" "${T3_INSTALL_URL}" \
+        || ! HOME=/root \
+            T3CODE_HOME="${T3_HOME}" \
+            T3CODE_INSTALL_BIN_DIR="${T3_HOME}/bin" \
+            T3CODE_CHANNEL="${channel}" \
+            sh "${installer}" \
+        || ! "${T3_BIN}" --version > /dev/null 2>&1; then
+        rm -f "${installer}"
+        bashio::log.error 'Installing T3 Code failed, trying again in 5 minutes'
+        sleep 300
+        exit 1
+    fi
+    rm -f "${installer}"
+fi
+
+export HOME=/root
+export PATH="${T3_HOME}/bin:${PATH}"
+export T3CODE_HOME="${T3_HOME}"
+export T3CODE_PORT="${T3_PORT}"
+export T3CODE_NO_BROWSER=true
+export T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=false
+
+# Off: only this app can reach the server (T3 Connect still works).
+# On: anyone on the LAN or tailnet can reach the port; a pairing code is
+# the only lock.
+if bashio::config.true 't3.lan'; then
+    export T3CODE_LAN=true
+else
+    export T3CODE_LAN=false
+fi
+
+bashio::log.info "Starting T3 Code on port ${T3_PORT}..."
+
+cd /root || bashio::exit.nok 'Unable to change working directory'
+
+# The service launcher runs the server from the active installed version and
+# switches to a new one when T3 Code updates itself.
+exec "${T3_BIN}" __service-launcher

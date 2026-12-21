@@ -76,6 +76,7 @@ well. Additionally, it comes out of the box with the following:
   Vim, tmux, and a bunch commonly used networking tools.
 - **[Claude Code][claude-code]** pre-installed for AI-assisted Home Assistant
   configuration and automation development.
+- A **[T3 Code][t3code]** server, so T3 Code can use the app as an environment.
 - **yamllint** included for validating YAML configuration files.
 
 ## Installation
@@ -225,3 +226,4 @@ SOFTWARE.
 [ssh-audit]: https://github.com/jtesta/ssh-audit
 [upstream]: https://github.com/hassio-addons/addon-ssh
 [zsh]: https://en.wikipedia.org/wiki/Z_shell
+[t3code]: https://t3.codes

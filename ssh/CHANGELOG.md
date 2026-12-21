@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Runs a T3 Code server, so T3 Code can use the app as an environment.
+  New options under `t3`: `enabled`, `channel` and `lan`.
+- Carries Debian's glibc runtime instead of gcompat. T3 Code's Linux
+  release needs glibc, which gcompat cannot provide.
+
 ## 1.0.8
 
 - Claude Code 2.1.352 → 2.1.353

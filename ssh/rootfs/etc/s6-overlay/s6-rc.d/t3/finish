@@ -1,0 +1,12 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# T3 Code is optional: log its exit and let s6 restart it, without taking
+# down SSH and the web terminal.
+# ==============================================================================
+readonly exit_code_service="${1}"
+readonly exit_code_signal="${2}"
+
+bashio::log.info \
+  "Service T3 Code exited with code ${exit_code_service}" \
+  "(by signal ${exit_code_signal})"

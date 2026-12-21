@@ -1,4 +1,27 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:20.0.1
+
+# T3 Code ships its Linux release for glibc only, and gcompat cannot run it.
+# Take the glibc runtime from Debian. It goes into the multiarch folder
+# (e.g. /usr/lib/x86_64-linux-gnu), which glibc searches and musl ignores,
+# plus the loader at its standard path. Musl programs are not affected.
+FROM debian:trixie-slim AS glibc
+RUN \
+    set -eux; \
+    multiarch="$(find /usr/lib -maxdepth 1 -type d -name '*-linux-gnu' | head -n 1)"; \
+    mkdir -p "/glibc${multiarch}"; \
+    for lib in 'ld-linux-*.so.*' libc.so.6 libdl.so.2 libm.so.6 libpthread.so.0 \
+        librt.so.1 libutil.so.1 libresolv.so.2 libanl.so.1 libnss_dns.so.2 \
+        libnss_files.so.2 libgcc_s.so.1 'libstdc++.so.6*'; do \
+        cp -a "${multiarch}"/${lib} "/glibc${multiarch}/"; \
+    done; \
+    case "$(dpkg --print-architecture)" in \
+        amd64) mkdir -p /glibc/lib64 \
+            && ln -s "${multiarch}/ld-linux-x86-64.so.2" /glibc/lib64/ld-linux-x86-64.so.2 ;; \
+        arm64) mkdir -p /glibc/lib \
+            && ln -s "${multiarch}/ld-linux-aarch64.so.1" /glibc/lib/ld-linux-aarch64.so.1 ;; \
+        *) echo "Unsupported architecture" >&2; exit 1 ;; \
+    esac
+
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -43,7 +66,6 @@ RUN \
         colordiff \
         docker-bash-completion \
         docker-zsh-completion \
-        gcompat \
         git \
         htop \
         json-c \
@@ -109,6 +131,9 @@ RUN \
         /root/.cache \
         /root/.cmake \
         /tmp/*
+
+# glibc runtime for T3 Code (see the glibc stage above)
+COPY --from=glibc /glibc/ /
 
 # Copy root filesystem
 COPY rootfs /

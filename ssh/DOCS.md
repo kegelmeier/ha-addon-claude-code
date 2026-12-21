@@ -55,6 +55,7 @@ well. Additionally, it comes out of the box with the following:
   Vim, tmux, and a bunch commonly used networking tools.
 - [Claude Code][claude-code] pre-installed for AI-assisted Home Assistant
   configuration and automation development.
+- A [T3 Code][t3code] server, so T3 Code can use the app as an environment.
 - [yamllint][yamllint] included for validating YAML configuration files.
 
 ## Installation
@@ -102,6 +103,10 @@ packages:
 init_commands:
   - ls -la
 claude_md: []
+t3:
+  enabled: true
+  channel: nightly
+  lan: true
 ```
 
 **Note**: _This is just an example, don't copy and paste it! Create your own!_
@@ -259,6 +264,31 @@ claude_md:
 If left empty, the file is not touched, allowing you to edit it directly via
 the File Editor app or VS Code.
 
+### Option group `t3`
+
+---
+
+The following options are for the option group: `t3`. They control the
+[T3 Code][t3code] server that runs in this app.
+
+#### Option `t3`: `enabled`
+
+Runs the T3 Code server. On first start the app downloads T3 Code (about
+200 MB) into `/data/.t3`. Set it to `false` to not run the server at all.
+
+#### Option `t3`: `channel`
+
+The T3 Code release train for the first install: `stable` or `nightly`. Use
+the one your T3 Code apps are on. Later updates follow the installed version's
+own channel; change it with `t3 update --channel <channel>`.
+
+#### Option `t3`: `lan`
+
+When `true` (the default), the server listens on all interfaces at port
+`3773`. Anyone on your LAN or tailnet can reach the port, and a pairing code
+is the only lock. When `false`, it listens on `127.0.0.1` only; reach it
+through T3 Connect then.
+
 ## Using Claude Code
 
 This app comes with [Claude Code][claude-code] pre-installed, an AI-powered
@@ -367,6 +397,32 @@ The skill intelligently chooses between `ha-reload` (for YAML changes) and
 `ha core restart` (for new integrations), and guides you through validation
 before applying changes.
 
+## Using T3 Code
+
+[T3 Code][t3code] can use this app as an environment: its agents then run
+Claude Code here, next to your Home Assistant configuration.
+
+T3 Code's Linux release needs glibc, which Alpine does not have. The app
+therefore carries Debian's glibc runtime beside Alpine's musl. Only glibc
+programs such as T3 Code use it.
+
+To add the app to T3 Code:
+
+1. Start the app and wait until its log says T3 Code is ready.
+1. In the app's terminal, run `t3 pair` for a pairing code.
+1. In T3 Code, add an environment with the address
+   `http://<home-assistant-ip>:3773` (your LAN or Tailscale address)
+   and the pairing code.
+
+Alternatively, run `t3 connect` in the terminal to reach the server through
+T3 Connect with your T3 account, without opening the port.
+
+T3 Code keeps its runtime, threads and pairings in `/data/.t3`, so they
+survive restarts and app updates. It updates itself, like on any other
+machine. Backups leave out its downloaded runtime; the app downloads it
+again after a restore. Expect the server to use about 500 MB of memory,
+plus about 300 MB for each running agent session.
+
 ## Known issues and limitations
 
 - When SFTP is enabled, the username MUST be set to `root`.
@@ -444,5 +500,6 @@ SOFTWARE.
 [reddit]: https://reddit.com/r/homeassistant
 [releases]: https://github.com/hassio-addons/app-ssh/releases
 [semver]: https://semver.org/spec/v2.0.0.html
+[t3code]: https://t3.codes
 [yamllint]: https://yamllint.readthedocs.io/
 [zsh]: https://en.wikipedia.org/wiki/Z_shell

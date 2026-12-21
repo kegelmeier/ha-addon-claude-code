@@ -1,6 +1,6 @@
 ---
 name: SSH & Claude Code Terminal
-version: 1.0.8
+version: 1.1.0
 slug: claude
 description: SSH & Web Terminal with Claude Code for AI-assisted Home Assistant configuration
 url: https://github.com/kegelmeier/ha-addon-claude-code
@@ -51,6 +51,9 @@ map:
   - ssl:rw
 backup_exclude:
   - "*/.vscode-server/**"
+  - "*/.t3/caches/**"
+  - "*/.t3/runtime/**"
+  - "*/.t3/tools/**"
 journald: true
 options:
   ssh:
@@ -67,6 +70,10 @@ options:
   packages: []
   init_commands: []
   claude_md: []
+  t3:
+    enabled: true
+    channel: nightly
+    lan: true
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   ssh:
@@ -87,3 +94,7 @@ schema:
     - str
   claude_md:
     - str
+  t3:
+    enabled: bool
+    channel: list(stable|nightly)
+    lan: bool
