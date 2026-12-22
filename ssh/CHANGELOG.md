@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Claude Code 2.1.353 → 2.1.355
+  ([release notes](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md))
+
 ## 1.1.0
 
 - Runs a T3 Code server, so T3 Code can use the app as an environment.
